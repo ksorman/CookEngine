@@ -1,13 +1,9 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.22)
 set(PROJECT_NAME ProjectEngine)
 project (${PROJECT_NAME})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-project (${PROJECT_NAME})
-
-set(SPDLOG_NO_EXCEPTIONS ON CACHE BOOL "Build spdlog without exceptions" FORCE)
 
 add_subdirectory(engine)
 add_subdirectory(demo)

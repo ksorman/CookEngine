@@ -37,3 +37,6 @@ build/
 .vscode/
 .cache/
 .clangd
+
+# Local checkouts left over from the previous submodule setup
+/engine/externals/
