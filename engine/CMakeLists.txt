@@ -21,6 +21,6 @@ target_link_libraries(${LIB_NAME} PUBLIC
    spdlog::spdlog
    assimp::assimp
    GPUOpen::VulkanMemoryAllocator
-   dxcompiler
+   Slang::Compiler
    EnTT::EnTT
    stb::stb)

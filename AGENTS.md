@@ -5,13 +5,13 @@
 - Apply the [Ponytail skill](https://github.com/DietrichGebert/ponytail) at the start of every CookEngine task. In Codex, invoke `$ponytail:ponytail` with its default `full` mode. Reuse existing code and make the smallest complete change that meets the task's requirements and verification steps.
 - Before creating or amending a commit, use `$lean-code-review` to review the full diff that the resulting commit will contain. If the review identifies required fixes, address them, stage the fixes, and rerun the review. Commit only after the final review confirms that no required fixes remain.
 - Use C++20 and follow `.clang-format` for changed code. Keep exceptions and RTTI disabled for `CookEngine` and its consumers. Use the existing return-value and `spdlog` conventions for errors.
-- Keep changes focused. Engine code lives in `engine/src`, Vulkan code and HLSL live in `engine/src/renderer`, and `demo/` provides the runnable sample.
+- Keep changes focused. Engine code lives in `engine/src`, Vulkan code and Slang shaders live in `engine/src/renderer`, and `demo/` provides the runnable sample.
 - Manage third-party sources through [Dependencies.cmake](engine/cmake/Dependencies.cmake). Pin the upstream commit and archive SHA-256 together. Store build output, logs, and captures under the ignored `build/` directory.
 - For renderer changes, trace resource ownership through creation, submission, reuse, and destruction. Check fallible Vulkan calls and account for work still in flight on the graphics and presentation queues.
 
 ## Build Demo on Windows
 
-Use an x64 Visual Studio developer shell with CMake 3.22 or newer, Clang, Ninja, and the Vulkan SDK with DXC and Vulkan Validation Layers installed.
+Use an x64 Visual Studio developer shell with CMake 3.22 or newer, Clang, Ninja, and the Vulkan SDK with Slang and Vulkan Validation Layers installed.
 
 ```powershell
 $buildDir = 'build'
@@ -19,7 +19,7 @@ cmake -S . -B $buildDir -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=c
 cmake --build $buildDir --target Demo
 ```
 
-Set `$buildDir` to a fresh path under `build/` when switching generators or compilers. The first configuration downloads the pinned source archives. Rerun configuration after editing HLSL or assets so CMake refreshes the copies under `$buildDir/engine`. DXC compiles HLSL to SPIR-V when `Demo` starts.
+Set `$buildDir` to a fresh path under `build/` when switching generators or compilers. The first configuration downloads the pinned source archives. Rerun configuration after editing Slang shaders or assets so CMake refreshes the copies under `$buildDir/engine`. Slang compiles the shaders to SPIR-V when `Demo` starts.
 
 ## Verify Vulkan renderer changes
 

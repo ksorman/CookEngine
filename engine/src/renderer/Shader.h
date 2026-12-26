@@ -8,7 +8,7 @@
 
 namespace CookEngine {
 
-enum class ShaderType{
+enum class ShaderType {
     UNKNOWN = 0,
     VERTEX = 1,
     FRAGMENT = 2,
@@ -17,7 +17,11 @@ enum class ShaderType{
 class Shader
 {
   public:
-    Shader(VkDevice device, std::wstring_view fileName, ShaderType type, void* shaderBlobPtr, size_t shaderBlobSize);
+    Shader(VkDevice device,
+      std::wstring_view fileName,
+      ShaderType type,
+      const void* shaderBlobPtr,
+      size_t shaderBlobSize);
     ~Shader();
 
     VkShaderModule GetShaderModul() const;

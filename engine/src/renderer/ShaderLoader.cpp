@@ -1,7 +1,7 @@
 #include "ShaderLoader.h"
 #include "spdlog/spdlog.h"
-#include <string>
-#include <vector>
+#include <filesystem>
+#include <string_view>
 
 namespace CookEngine {
 
@@ -13,99 +13,92 @@ ShaderLoader::ShaderLoader(VkDevice device)
 void ShaderLoader::Init(VkDevice device)
 {
     m_device = device;
-
-    HRESULT hres;
-
-    spdlog::info("[ShaderLoader] Initialize DXC library");
-    hres = DxcCreateInstance(CLSID_DxcLibrary, IID_PPV_ARGS(&m_library));
-    if (FAILED(hres)) {
-        spdlog::error("[ShaderLoader] Could not init DXC Library");
-        return;
-    }
-
-    spdlog::info("[ShaderLoader] Initialize DXC compiler");
-    hres = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&m_compiler));
-    if (FAILED(hres)) {
-        spdlog::error("[ShaderLoader] Could not init DXC Compiler");
-        return;
-    }
-
-    spdlog::info("[ShaderLoader] Initialize DXC utility");
-    hres = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&m_utils));
-    if (FAILED(hres)) {
-        spdlog::error("[ShaderLoader] Could not init DXC Utility");
-        return;
+    if (SLANG_FAILED(slang::createGlobalSession(m_globalSession.writeRef()))) {
+        spdlog::error("[ShaderLoader] Could not initialize Slang");
     }
 }
 
 std::unique_ptr<Shader> ShaderLoader::LoadShader(const std::wstring& fileName)
 {
-    if (!m_compiler || !m_utils) {
+    if (!m_globalSession || m_device == VK_NULL_HANDLE) {
         spdlog::error("[ShaderLoader] Must be initialized before loading shaders");
         return nullptr;
     }
 
-    ShaderType type = ShaderType::UNKNOWN;
-    LPCWSTR targetProfile = nullptr;
-    if (fileName.ends_with(L".vert.hlsl")) {
-        targetProfile = L"vs_6_1";
+    ShaderType type;
+    if (fileName.ends_with(L".vert.slang")) {
         type = ShaderType::VERTEX;
-    } else if (fileName.ends_with(L".frag.hlsl")) {
-        targetProfile = L"ps_6_1";
+    } else if (fileName.ends_with(L".frag.slang")) {
         type = ShaderType::FRAGMENT;
     } else {
-        spdlog::error("[ShaderLoader] Unsupported shader extension: expected .vert.hlsl or .frag.hlsl");
+        spdlog::error("[ShaderLoader] Unsupported shader extension: expected .vert.slang or .frag.slang");
         return nullptr;
     }
 
-    HRESULT hres;
-    const std::string shaderName(fileName.begin(), fileName.end());
-    spdlog::info("[ShaderLoader] Load the HLSL text shader from disk: {}", shaderName);
+    const auto utf8Path = std::filesystem::path(fileName).u8string();
+    const auto shaderPath = reinterpret_cast<const char*>(utf8Path.c_str());
+    spdlog::info("[ShaderLoader] Compile Slang shader '{}'", shaderPath);
 
-    uint32_t codePage = DXC_CP_ACP;
-    CComPtr<IDxcBlobEncoding> sourceBlob;
-    hres = m_utils->LoadFile(fileName.c_str(), &codePage, &sourceBlob);
-    if (FAILED(hres) || !sourceBlob) {
-        const auto message = fmt::format(
-          "[ShaderLoader] Could not load '{}': HRESULT {:#x}", shaderName, static_cast<uint32_t>(hres));
-        spdlog::error("{}", message);
+    // The SDK's direct SPIR-V backend requires 1.3. Vulkan 1.0 uses SPIR-V 1.0.
+    slang::CompilerOptionEntry viaGlsl{ slang::CompilerOptionName::EmitSpirvViaGLSL,
+        { slang::CompilerOptionValueKind::Int, 1 } };
+    slang::TargetDesc target{};
+    target.format = SLANG_SPIRV;
+    target.profile = m_globalSession->findProfile("spirv_1_0");
+    target.compilerOptionEntries = &viaGlsl;
+    target.compilerOptionEntryCount = 1;
+
+    // A new session reads the shader from disk on each load.
+    slang::SessionDesc sessionDesc{};
+    sessionDesc.targets = &target;
+    sessionDesc.targetCount = 1;
+    Slang::ComPtr<slang::ISession> session;
+    if (SLANG_FAILED(m_globalSession->createSession(sessionDesc, session.writeRef()))) {
+        spdlog::error("[ShaderLoader] Could not create a Slang session for '{}'", shaderPath);
         return nullptr;
     }
 
-    std::vector<LPCWSTR> arguments = { fileName.c_str(), L"-E", L"main", L"-T", targetProfile, L"-spirv", L"-Zi" };
+    Slang::ComPtr<slang::IBlob> diagnostics;
+    const auto logCompilationError = [&] {
+        const auto message = diagnostics ? std::string_view(static_cast<const char*>(diagnostics->getBufferPointer()),
+                                             diagnostics->getBufferSize())
+                                         : std::string_view("Slang did not provide diagnostics");
+        spdlog::error("[ShaderLoader] Compilation failed for '{}': {}", shaderPath, message);
+    };
 
-    DxcBuffer buffer{};
-    buffer.Encoding = codePage;
-    buffer.Ptr = sourceBlob->GetBufferPointer();
-    buffer.Size = sourceBlob->GetBufferSize();
-
-    CComPtr<IDxcResult> result{ nullptr };
-    hres = m_compiler->Compile(&buffer, arguments.data(), (uint32_t)arguments.size(), nullptr, IID_PPV_ARGS(&result));
-    if (FAILED(hres) || !result) {
-        const auto message = fmt::format(
-          "[ShaderLoader] DXC invocation failed for '{}': HRESULT {:#x}", shaderName, static_cast<uint32_t>(hres));
-        spdlog::error("{}", message);
+    auto* module = session->loadModule(shaderPath, diagnostics.writeRef());
+    if (!module) {
+        logCompilationError();
         return nullptr;
     }
 
-    HRESULT status = E_FAIL;
-    hres = result->GetStatus(&status);
-    if (FAILED(hres) || FAILED(status)) {
-        CComPtr<IDxcBlobUtf8> errors;
-        result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&errors), nullptr);
-        const auto message = fmt::format("[ShaderLoader] Compilation failed for '{}': {}", shaderName,
-          errors && errors->GetStringLength() ? errors->GetStringPointer() : "DXC did not provide diagnostics");
-        spdlog::error("{}", message);
+    Slang::ComPtr<slang::IEntryPoint> entryPoint;
+    if (SLANG_FAILED(module->findEntryPointByName("main", entryPoint.writeRef()))) {
+        spdlog::error("[ShaderLoader] No shader entry point 'main' in '{}'", shaderPath);
         return nullptr;
     }
 
-    CComPtr<IDxcBlob> code;
-    hres = result->GetResult(&code);
-    if (FAILED(hres) || !code || code->GetBufferSize() == 0) {
-        spdlog::error("[ShaderLoader] No compiled SPIR-V for '{}'", shaderName);
+    Slang::ComPtr<slang::IComponentType> linked;
+    if (SLANG_FAILED(entryPoint->link(linked.writeRef(), diagnostics.writeRef()))) {
+        logCompilationError();
         return nullptr;
     }
 
-    return std::make_unique<Shader>(m_device, fileName, type, code->GetBufferPointer(), code->GetBufferSize());
+    Slang::ComPtr<slang::IBlob> code;
+    if (SLANG_FAILED(linked->getEntryPointCode(0, 0, code.writeRef(), diagnostics.writeRef()))) {
+        logCompilationError();
+        return nullptr;
+    }
+    if (!code || code->getBufferSize() == 0 || code->getBufferSize() % sizeof(uint32_t) != 0) {
+        spdlog::error("[ShaderLoader] Invalid SPIR-V size for '{}'", shaderPath);
+        return nullptr;
+    }
+
+    auto shader = std::make_unique<Shader>(m_device, fileName, type, code->getBufferPointer(), code->getBufferSize());
+    if (shader->GetShaderModul() == VK_NULL_HANDLE) {
+        spdlog::error("[ShaderLoader] Could not load SPIR-V for '{}'", shaderPath);
+        return nullptr;
+    }
+    return shader;
 }
 }// namespace CookEngine

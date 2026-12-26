@@ -50,6 +50,9 @@ void Renderer::Init(GLFWwindow* window)
 
 void Renderer::DrawFrame(Scene& scene)
 {
+    if (!m_graphicsPipeline.IsInitialized()) {
+        return;
+    }
     InitScene(scene);
 
     vkWaitForFences(m_RHICmdList->GetDevice(), 1, &m_inFlightFences[m_currentFrame], VK_TRUE, UINT64_MAX);
@@ -226,8 +229,8 @@ void Renderer::CreateDescriptorSetLayout()
 
 void Renderer::CreateGraphicsPipeline()
 {
-    auto vertShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.vert.hlsl");
-    auto fragShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.frag.hlsl");
+    auto vertShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.vert.slang");
+    auto fragShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.frag.slang");
     if (!vertShader || !fragShader) {
         spdlog::critical("[Vulkan] Cannot initialize the graphics pipeline: shader loading failed");
         return;

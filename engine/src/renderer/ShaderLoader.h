@@ -3,8 +3,7 @@
 
 #include "Shader.h"
 #include <memory>
-#include <atlbase.h>
-#include <dxcapi.h>
+#include <slang-com-ptr.h>
 
 namespace CookEngine {
 class ShaderLoader
@@ -17,9 +16,7 @@ class ShaderLoader
 
   private:
     VkDevice m_device = VK_NULL_HANDLE;
-    CComPtr<IDxcLibrary> m_library;
-    CComPtr<IDxcCompiler3> m_compiler;
-    CComPtr<IDxcUtils> m_utils;
+    Slang::ComPtr<slang::IGlobalSession> m_globalSession;
 };
 }// namespace CookEngine
 #endif// SHADER_LOADER_H

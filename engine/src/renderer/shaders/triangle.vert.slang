@@ -9,16 +9,18 @@ struct VSOut {
     [[vk::location(0)]] float2 tc : TEXCOORD0;
 };
 
-cbuffer ubo : register(b0) {
-    float4x4 model;
-    float4x4 view;
-    float4x4 proj;
+[[vk::binding(0, 0)]]
+cbuffer ubo {
+    column_major float4x4 model;
+    column_major float4x4 view;
+    column_major float4x4 proj;
 }
 
+[shader("vertex")]
 VSOut main(VSInput input)
 {
     VSOut outValue;
-    outValue.position = mul(proj, mul( view, mul(model, float4(input.position, 1.0f))));
+    outValue.position = mul(proj, mul(view, mul(model, float4(input.position, 1.0f))));
     outValue.tc = input.tc;
 
     return outValue;

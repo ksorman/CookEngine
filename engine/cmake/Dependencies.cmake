@@ -4,6 +4,32 @@ endif()
 
 include(FetchContent)
 
+# Use the compiler distributed with the Vulkan SDK, alongside the Vulkan loader.
+get_filename_component(slang_library_dir "${Vulkan_LIBRARY}" DIRECTORY)
+find_path(Slang_INCLUDE_DIR NAMES slang.h
+    HINTS "${Vulkan_INCLUDE_DIR}" PATH_SUFFIXES slang NO_DEFAULT_PATH REQUIRED)
+find_library(Slang_LIBRARY NAMES slang-compiler slang
+    HINTS "${slang_library_dir}" NO_DEFAULT_PATH REQUIRED)
+add_library(Slang::Compiler SHARED IMPORTED GLOBAL)
+set_target_properties(Slang::Compiler PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "${Slang_INCLUDE_DIR}")
+if(WIN32)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(slang_bin_dir "${Vulkan_INCLUDE_DIR}/../Bin32")
+    else()
+        set(slang_bin_dir "${Vulkan_INCLUDE_DIR}/../Bin")
+    endif()
+    find_file(Slang_RUNTIME NAMES slang-compiler.dll slang.dll
+        HINTS "${slang_bin_dir}" NO_DEFAULT_PATH REQUIRED)
+    find_file(Slang_GLSLANG_RUNTIME NAMES slang-glslang.dll
+        HINTS "${slang_bin_dir}" NO_DEFAULT_PATH REQUIRED)
+    set_target_properties(Slang::Compiler PROPERTIES
+        IMPORTED_IMPLIB "${Slang_LIBRARY}"
+        IMPORTED_LOCATION "${Slang_RUNTIME}")
+else()
+    set_target_properties(Slang::Compiler PROPERTIES IMPORTED_LOCATION "${Slang_LIBRARY}")
+endif()
+
 function(cookengine_declare_dependency name repository revision sha256)
     FetchContent_Declare(${name}
         URL "https://codeload.github.com/${repository}/tar.gz/${revision}"

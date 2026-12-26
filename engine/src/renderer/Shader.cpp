@@ -1,21 +1,29 @@
 #include "Shader.h"
 
-#include <Windows.h>
-#include <atlbase.h>
-#include <dxcapi.h>
+#include "spdlog/spdlog.h"
 #include <string_view>
 
 namespace CookEngine {
 
-Shader::Shader(VkDevice device, std::wstring_view fileName, ShaderType type, void* shaderBlobPtr, size_t shaderBlobSize)
-  : m_device(device), m_fileName(fileName), m_type(type)
+Shader::Shader(VkDevice device,
+  std::wstring_view fileName,
+  ShaderType type,
+  const void* shaderBlobPtr,
+  size_t shaderBlobSize)
+  : m_device(device), m_type(type), m_fileName(fileName)
 {
     VkShaderModuleCreateInfo shaderModuleCreateInfo{};
     shaderModuleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     shaderModuleCreateInfo.codeSize = shaderBlobSize;
-    shaderModuleCreateInfo.pCode = static_cast<uint32_t*>(shaderBlobPtr);
+    shaderModuleCreateInfo.pCode = static_cast<const uint32_t*>(shaderBlobPtr);
 
-    vkCreateShaderModule(device, &shaderModuleCreateInfo, nullptr, &m_shaderModule);
+    VkShaderModule module = VK_NULL_HANDLE;
+    const VkResult result = vkCreateShaderModule(device, &shaderModuleCreateInfo, nullptr, &module);
+    if (result != VK_SUCCESS) {
+        spdlog::error("[Vulkan] Failed to create shader module: {}", static_cast<int>(result));
+        return;
+    }
+    m_shaderModule = module;
 }
 
 Shader::~Shader()

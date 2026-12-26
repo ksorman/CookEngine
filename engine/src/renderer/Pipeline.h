@@ -10,6 +10,7 @@ class Pipeline
     ~Pipeline();
     bool CreatePipeline(VkDevice device, const VkGraphicsPipelineCreateInfo* createInfo);
     void DestroyPipeline();
+    bool IsInitialized() const { return m_isInitialized; }
     operator VkPipeline&();
 
   private:
