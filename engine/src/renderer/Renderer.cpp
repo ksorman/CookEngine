@@ -229,8 +229,9 @@ void Renderer::CreateDescriptorSetLayout()
 
 void Renderer::CreateGraphicsPipeline()
 {
-    auto vertShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.vert.slang");
-    auto fragShader = m_shaderLoader.LoadShader(PATH_TO_SHADER_FOLDER + L"/triangle.frag.slang");
+    const auto shaderPath = PATH_TO_SHADER_FOLDER + L"/triangle.slang";
+    auto vertShader = m_shaderLoader.LoadShader(shaderPath, "VertexMain", ShaderType::VERTEX);
+    auto fragShader = m_shaderLoader.LoadShader(shaderPath, "FragmentMain", ShaderType::FRAGMENT);
     if (!vertShader || !fragShader) {
         spdlog::critical("[Vulkan] Cannot initialize the graphics pipeline: shader loading failed");
         return;

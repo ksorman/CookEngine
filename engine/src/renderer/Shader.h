@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 #include "VmaUsage.h"
 
@@ -18,8 +19,8 @@ class Shader
 {
   public:
     Shader(VkDevice device,
-      std::wstring_view fileName,
-      ShaderType type,
+      VkShaderStageFlagBits stage,
+      std::string_view entryPointName,
       const void* shaderBlobPtr,
       size_t shaderBlobSize);
     ~Shader();
@@ -32,8 +33,8 @@ class Shader
   private:
     VkDevice m_device = VK_NULL_HANDLE;
     VkShaderModule m_shaderModule = VK_NULL_HANDLE;
-    ShaderType m_type = ShaderType::UNKNOWN;
-    const std::wstring m_fileName;
+    const VkShaderStageFlagBits m_stage;
+    const std::string m_entryPointName;
 };
 }// namespace CookEngine
 

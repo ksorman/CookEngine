@@ -12,7 +12,7 @@ class ShaderLoader
     ShaderLoader() = default;
     explicit ShaderLoader(VkDevice device);
     void Init(VkDevice device);
-    std::unique_ptr<Shader> LoadShader(const std::wstring& fileName);
+    std::unique_ptr<Shader> LoadShader(const std::wstring& fileName, const char* entryPointName, ShaderType type);
 
   private:
     VkDevice m_device = VK_NULL_HANDLE;

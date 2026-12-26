@@ -1,16 +1,15 @@
 #include "Shader.h"
 
 #include "spdlog/spdlog.h"
-#include <string_view>
 
 namespace CookEngine {
 
 Shader::Shader(VkDevice device,
-  std::wstring_view fileName,
-  ShaderType type,
+  VkShaderStageFlagBits stage,
+  std::string_view entryPointName,
   const void* shaderBlobPtr,
   size_t shaderBlobSize)
-  : m_device(device), m_type(type), m_fileName(fileName)
+  : m_device(device), m_stage(stage), m_entryPointName(entryPointName)
 {
     VkShaderModuleCreateInfo shaderModuleCreateInfo{};
     shaderModuleCreateInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -45,25 +44,11 @@ Shader::operator VkShaderModule() const
 
 VkPipelineShaderStageCreateInfo Shader::GetPiplineShaderStageCreateInfo() const
 {
-    VkShaderStageFlagBits stage;
-    switch (m_type) {
-
-    case ShaderType::VERTEX:
-        stage = VK_SHADER_STAGE_VERTEX_BIT;
-        break;
-    case ShaderType::FRAGMENT:
-        stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-        break;
-    case ShaderType::UNKNOWN:
-    default:
-        break;
-    }
-
     VkPipelineShaderStageCreateInfo shaderStageInfo{ .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
         .pNext = nullptr,
-        .stage = stage,
+        .stage = m_stage,
         .module = m_shaderModule,
-        .pName = "main",
+        .pName = m_entryPointName.c_str(),
         .pSpecializationInfo = nullptr };
     return shaderStageInfo;
 }
