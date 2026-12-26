@@ -2,6 +2,7 @@
 
 ## Project rules
 
+- Apply the [Ponytail skill](https://github.com/DietrichGebert/ponytail) at the start of every CookEngine task. In Codex, invoke `$ponytail:ponytail` with its default `full` mode. Reuse existing code and make the smallest complete change that meets the task's requirements and verification steps.
 - Use C++20 and follow `.clang-format` for changed code. Keep exceptions and RTTI disabled for `CookEngine` and its consumers. Use the existing return-value and `spdlog` conventions for errors.
 - Keep changes focused. Engine code lives in `engine/src`, Vulkan code and HLSL live in `engine/src/renderer`, and `demo/` provides the runnable sample.
 - Manage third-party sources through [Dependencies.cmake](engine/cmake/Dependencies.cmake). Pin the upstream commit and archive SHA-256 together. Store build output, logs, and captures under the ignored `build/` directory.
