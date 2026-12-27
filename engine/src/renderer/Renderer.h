@@ -6,12 +6,12 @@
 #include <string>
 #include <vector>
 
-#include "Pipeline.h"
-#include "RHIBuffer.h"
-#include "RHIImage.h"
+#include "RHI/RHI.h"
+#include "RHI/RHIBuffer.h"
+#include "RHI/RHIImage.h"
+#include "RHI/Swapchain.h"
+#include "RHI/Vulkan/Pipeline.h"
 #include "ShaderLoader.h"
-#include "Swapchain.h"
-#include "RHI.h"
 
 #define GLFW_INCLUDE_VULKAN
 #define GLFW_EXPOSE_NATIVE_WIN32

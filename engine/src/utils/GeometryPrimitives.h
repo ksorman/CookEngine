@@ -2,7 +2,7 @@
 #define GEOMETRY_PRIMITIVES_H
 
 #include "MathUsage.h"
-#include "renderer/VmaUsage.h"
+#include "renderer/RHI/Vulkan/VmaUsage.h"
 #include <array>
 #include <cstddef>
 namespace CookEngine {

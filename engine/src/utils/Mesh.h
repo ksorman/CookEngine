@@ -1,11 +1,11 @@
 #ifndef MESH_H
 #define MESH_H
 
+#include "GeometryPrimitives.h"
+#include "renderer/RHI/GPUBuffer.h"
 #include <cstdint>
 #include <memory>
 #include <vector>
-#include "GeometryPrimitives.h"
-#include "renderer/GPUBuffer.h"
 
 namespace CookEngine {
 struct Mesh

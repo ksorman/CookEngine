@@ -1,16 +1,16 @@
 #ifndef RHI_H
 #define RHI_H
 
-#include "CommandPool.h"
-#include "Device.h"
-#include "Instance.h"
-#include "PhysicalDevice.h"
-#include "Queue.h"
 #include "RHIBuffer.h"
 #include "RHIImage.h"
-#include "Surface.h"
-#include "VmaUsage.h"
-#include "VulkanAllocator.h"
+#include "Vulkan/CommandPool.h"
+#include "Vulkan/Device.h"
+#include "Vulkan/Instance.h"
+#include "Vulkan/PhysicalDevice.h"
+#include "Vulkan/Queue.h"
+#include "Vulkan/Surface.h"
+#include "Vulkan/VmaUsage.h"
+#include "Vulkan/VulkanAllocator.h"
 
 namespace CookEngine {
 class RHI

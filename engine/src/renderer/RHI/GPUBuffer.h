@@ -2,8 +2,8 @@
 #define GPU_BUFFER_H
 
 #include "RHI.h"
-#include "Renderer.h"
-#include "VmaUsage.h"
+#include "Vulkan/VmaUsage.h"
+#include "renderer/Renderer.h"
 #include <cstring>
 #include <vector>
 

@@ -1,6 +1,6 @@
 #include "GPUBuffer.h"
 #include "RHIBuffer.h"
-#include "VmaUsage.h"
+#include "Vulkan/VmaUsage.h"
 #include <spdlog/spdlog.h>
 
 namespace CookEngine {

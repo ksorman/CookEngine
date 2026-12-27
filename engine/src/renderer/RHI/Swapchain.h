@@ -2,7 +2,7 @@
 #define SWAPCHAIN_H
 
 #include "RHI.h"
-#include "VmaUsage.h"
+#include "Vulkan/VmaUsage.h"
 #include <cstdint>
 
 

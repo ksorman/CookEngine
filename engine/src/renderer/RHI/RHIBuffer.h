@@ -1,7 +1,7 @@
 #ifndef RHI_BUFFER_H
 #define RHI_BUFFER_H
 
-#include "VmaUsage.h"
+#include "Vulkan/VmaUsage.h"
 
 namespace CookEngine {
 

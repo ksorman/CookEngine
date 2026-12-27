@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-#include "VmaUsage.h"
+#include "RHI/Vulkan/VmaUsage.h"
 
 namespace CookEngine {
 

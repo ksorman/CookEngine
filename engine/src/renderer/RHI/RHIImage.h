@@ -1,7 +1,7 @@
 #ifndef RHI_IMAGE_H
 #define RHI_IMAGE_H
 
-#include "VmaUsage.h"
+#include "Vulkan/VmaUsage.h"
 
 namespace CookEngine {
 
